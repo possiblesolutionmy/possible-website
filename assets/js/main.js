@@ -1255,11 +1255,46 @@ document.addEventListener("DOMContentLoaded", () => {
   setupFormSubmission();
   setupDealerButtons();
   setupScrollEffects();
+  setupSmoothAnchorNavigation();
   initScrollReveal();
   initHeroTiltEffect();
   initSpotlightHover();
   loadLiveCmsData();
 });
+
+// Accurate Anchor Scroll Offset for Sticky Header (Desktop & Mobile)
+function setupSmoothAnchorNavigation() {
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (e) => {
+      const href = anchor.getAttribute("href");
+      if (!href || href === "#") return;
+
+      const target = document.querySelector(href);
+      if (!target) return;
+
+      e.preventDefault();
+
+      // Close mobile menu first so header height is measured accurately
+      const mobileMenu = document.getElementById("mobile-menu");
+      if (mobileMenu && !mobileMenu.classList.contains("hidden")) {
+        mobileMenu.classList.add("hidden");
+      }
+
+      if (href === "#hero") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const header = document.getElementById("main-header");
+        const headerHeight = header ? header.getBoundingClientRect().height : 80;
+        const targetY = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 4;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+      }
+
+      if (history.replaceState) {
+        history.replaceState(null, "", href);
+      }
+    });
+  });
+}
 
 // Setup Header Scroll Effect & Back-to-Top Button
 function setupScrollEffects() {
