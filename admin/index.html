@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POSSIBLE Admin CMS - 官网内容管理后台</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              800: '#111d42',
+              850: '#0d1738',
+              900: '#0b1330',
+              950: '#060b1c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .tab-active { background-color: #059669; color: #ffffff; box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.4); }
+    .lang-pill-active { background-color: #0b1330; color: #ffffff; }
+    .modal-backdrop { background: rgba(6, 11, 28, 0.65); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="admin-toast" class="fixed top-5 right-5 z-[100] hidden items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-bold transition-all"></div>
+
+  <!-- Loading Screen -->
+  <div id="view-loading" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="w-12 h-12 rounded-2xl bg-navy-900 flex items-center justify-center shadow-lg mb-4 animate-pulse">
+      <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+    </div>
+    <p class="text-sm font-bold text-slate-600">正在连接后台服务...</p>
+  </div>
+
+  <!-- Binding Missing Diagnostic Screen -->
+  <div id="view-bindings-help" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-slate-200 p-7 sm:p-9">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-lg">!</div>
+        <div>
+          <h1 class="text-xl font-black text-navy-900">尚需在 Cloudflare 绑定数据库</h1>
+          <p class="text-xs text-slate-500">完成下面 2 分钟设置后刷新此页面即可使用后台</p>
+        </div>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+        <p class="font-bold text-navy-900">请前往 Cloudflare Dashboard -> Workers & Pages -> 您的项目 -> Settings -> Bindings：</p>
+        <ol class="list-decimal list-inside space-y-2 leading-relaxed">
+          <li>点击 <strong>Add -> D1 database</strong>，Variable name 填 <code class="px-1.5 py-0.5 rounded bg-navy-900 text-emerald-400 font-mono text-xs">DB</code>，选择您建好的数据库（如 <code class="font-mono">possible-db</code>）。</li>
+          <li>点击 <strong>Add -> R2 bucket</strong>，Variable name 填 <code class="px-1.5 py-0.5 rounded bg-navy-900 text-emerald-400 font-mono text-xs">MEDIA</code>，选择您建好的存储桶（如 <code class="font-mono">possible-media</code>）。</li>
+          <li>保存绑定后，到 <strong>Deployments</strong> 点击最新部署右侧的 <strong>Retry deployment</strong> 重新生效，再刷新本页面即可！</li>
+        </ol>
+      </div>
+      <div class="mt-6 flex items-center justify-between">
+        <a href="../" class="text-xs font-bold text-slate-500 hover:text-navy-900">← 返回官网首页</a>
+        <button onclick="location.reload()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">重新检测状态</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Time Setup Screen -->
+  <div id="view-setup" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-emerald-950">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-7 sm:p-9 border border-white/20">
+      <div class="text-center mb-6">
+        <img src="../assets/images/logo-transparent.png" alt="POSSIBLE" class="h-9 mx-auto mb-3 object-contain">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold mb-2">首次初始化配置</span>
+        <h1 class="text-2xl font-black text-navy-900">创建管理员账号</h1>
+        <p class="text-xs text-slate-500 mt-1">设置您的后台登录账号和密码（完成后自动锁定注册）</p>
+      </div>
+      <form id="form-setup" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">管理员用户名</label>
+          <input type="text" name="username" value="admin" required minlength="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">登录密码（至少 6 位）</label>
+          <input type="password" name="password" required minlength="6" placeholder="请输入强密码" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">确认密码</label>
+          <input type="password" name="confirmPassword" required minlength="6" placeholder="请再次输入密码" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div id="setup-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl p-3"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">
+          创建账号并进入后台
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="view-login" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-emerald-950">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-7 sm:p-9 border border-white/20">
+      <div class="text-center mb-6">
+        <img src="../assets/images/logo-transparent.png" alt="POSSIBLE" class="h-9 mx-auto mb-3 object-contain">
+        <h1 class="text-2xl font-black text-navy-900">官网管理后台登录</h1>
+        <p class="text-xs text-slate-500 mt-1">POSSIBLE SOLUTIONS SDN BHD · Admin CMS</p>
+      </div>
+      <form id="form-login" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">用户名</label>
+          <input type="text" name="username" required autocomplete="username" placeholder="admin" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">密码</label>
+          <input type="password" name="password" required autocomplete="current-password" placeholder="请输入密码" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl p-3"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-sm shadow-lg transition">
+          安全登录
+        </button>
+      </form>
+      <div class="mt-5 text-center">
+        <a href="../" class="text-xs font-bold text-slate-500 hover:text-emerald-600">← 返回官网首页</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="view-dashboard" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Header Bar -->
+    <header class="bg-navy-950 text-white border-b border-navy-800 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="bg-white rounded-xl px-2.5 py-1.5 shrink-0">
+            <img src="../assets/images/logo-transparent.png" alt="POSSIBLE" class="h-5 sm:h-6 object-contain">
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-black tracking-wide truncate">官网管理后台</div>
+            <div class="text-[11px] text-emerald-400 font-semibold hidden sm:block">possiblesolution.com.my/admin</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span id="admin-user-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 bg-navy-900 px-3 py-1.5 rounded-xl border border-navy-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="admin-username-label">admin</span>
+          </span>
+          <a href="../" target="_blank" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap">
+            <span>打开官网</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+          </a>
+          <button id="btn-logout" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition whitespace-nowrap">
+            退出
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- R2 Warning Banner (shown only if MEDIA binding missing) -->
+    <div id="r2-warning-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs text-amber-900 font-semibold">
+        <span>⚠️ 提示：尚未检测到 Cloudflare R2 图床绑定 (<code class="font-mono bg-amber-100 px-1 rounded">MEDIA</code>)。您可以正常编辑所有文字和规格，但在 Cloudflare 绑定 R2 后才能直接上传新图片。</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 shadow-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-2 overflow-x-auto">
+        <button data-nav-tab="products" class="admin-nav-btn tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">
+          📦 产品与 Spec 管理
+        </button>
+        <button data-nav-tab="partners" class="admin-nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+          🤝 商家与合作伙伴
+        </button>
+        <button data-nav-tab="company" class="admin-nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+          📞 公司基础信息
+        </button>
+        <button data-nav-tab="security" class="admin-nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+          🔐 账号与安全
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+      <!-- ==================== TAB 1: PRODUCTS ==================== -->
+      <section id="tab-products" class="admin-tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-navy-900">产品与规格表管理</h2>
+            <p class="text-xs text-slate-500 mt-0.5">新增、编辑、上下架产品，自由上传多角度照片及修改 Spec 参数</p>
+          </div>
+          <button id="btn-add-product" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2 whitespace-nowrap">
+            <span>+ 新增产品</span>
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2" id="product-filter-pills">
+            <button data-prod-filter="all" class="prod-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white">全部</button>
+            <button data-prod-filter="pos-systems" class="prod-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">POS 硬件</button>
+            <button data-prod-filter="printers" class="prod-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">热敏打印机</button>
+            <button data-prod-filter="drawers" class="prod-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">收银钱箱</button>
+            <button data-prod-filter="scanners" class="prod-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">扫描器</button>
+          </div>
+          <input id="product-search-input" type="search" placeholder="搜索型号或产品名..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none md:w-64">
+        </div>
+
+        <!-- Product List Grid -->
+        <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ==================== TAB 2: PARTNERS & MERCHANTS ==================== -->
+      <section id="tab-partners" class="admin-tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-navy-900">商家与 POS 合作伙伴管理</h2>
+            <p class="text-xs text-slate-500 mt-0.5">随时更换、新增或隐藏餐饮客户与 POS 软件合作伙伴</p>
+          </div>
+          <button id="btn-add-partner" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2 whitespace-nowrap">
+            <span>+ 新增商家 / 伙伴</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="partner-filter-pills">
+          <button data-partner-filter="all" class="partner-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white">全部</button>
+          <button data-partner-filter="merchant" class="partner-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">🍽️ F&B 餐饮/商户客户</button>
+          <button data-partner-filter="partner" class="partner-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">💻 POS 软件合作伙伴</button>
+        </div>
+
+        <div id="admin-partners-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- ==================== TAB 3: COMPANY SETTINGS ==================== -->
+      <section id="tab-company" class="admin-tab-panel hidden max-w-3xl">
+        <div class="mb-6">
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900">公司基础联系信息</h2>
+          <p class="text-xs text-slate-500 mt-0.5">修改保存后，官网顶部栏、WhatsApp 按钮、联系板块与页脚会全部自动同步</p>
+        </div>
+
+        <form id="form-company" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">顶部显示公司名</label>
+              <input type="text" name="companyName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">全称（About / 页脚 / 联系卡）</label>
+              <input type="text" name="companyLegalName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">联系电话 1（主号码）</label>
+              <input type="text" name="phone1Display" required placeholder="017-503 9808" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">联系电话 2（选填）</label>
+              <input type="text" name="phone2Display" placeholder="018-270 7199" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp 号码（纯数字带区号，如 60175039808）</label>
+              <input type="text" name="whatsappNumber" required placeholder="60175039808" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">公司邮箱（Email）</label>
+              <input type="email" name="email" required placeholder="sales@possiblesolution.com.my" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">地区简称（电脑顶部显示）</label>
+              <input type="text" name="shortLocation" placeholder="Puchong, Selangor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">地区超短称（手机顶部显示）</label>
+              <input type="text" name="shortLocationMobile" placeholder="Puchong" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">公司完整地址</label>
+            <textarea name="address" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Google Maps 导航链接</label>
+            <input type="url" name="googleMapsUrl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
+              保存公司信息
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 4: SECURITY ==================== -->
+      <section id="tab-security" class="admin-tab-panel hidden max-w-lg">
+        <div class="mb-6">
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900">修改管理员密码</h2>
+          <p class="text-xs text-slate-500 mt-0.5">定期更换密码以保障后台安全</p>
+        </div>
+
+        <form id="form-password" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4 shadow-xs">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">当前密码</label>
+            <input type="password" name="currentPassword" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">新密码（至少 6 位）</label>
+            <input type="password" name="newPassword" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">确认新密码</label>
+            <input type="password" name="confirmNewPassword" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-sm shadow-md transition">
+            更新密码
+          </button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== PRODUCT EDITOR MODAL ==================== -->
+  <div id="modal-product" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 modal-backdrop">
+    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="modal-product-title" class="text-lg font-black text-navy-900">编辑产品</h3>
+        <button type="button" onclick="closeProductModal()" class="p-2 rounded-xl hover:bg-slate-200 text-slate-500">✕</button>
+      </div>
+
+      <form id="form-product" class="flex-1 overflow-y-auto p-6 space-y-6">
+        <input type="hidden" name="id">
+
+        <!-- Basic Config -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">产品型号 (Model) *</label>
+            <input type="text" name="model" required placeholder="例如 PS-P5" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">所属分类 *</label>
+            <select name="category" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="pos-systems">POS Hardware (收银机/触控屏)</option>
+              <option value="printers">Thermal Printers (热敏打印机)</option>
+              <option value="drawers">Cash Drawers (收银钱箱)</option>
+              <option value="scanners">Barcode & QR Scanners (扫描器)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">排序权重（越小越靠前）</label>
+            <input type="number" name="sort_order" value="100" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">标签徽章颜色</label>
+            <select name="badge_color" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="bg-[#0b1330]">深海蓝 (Flagship Navy)</option>
+              <option value="bg-emerald-600">翡翠绿 (Emerald)</option>
+              <option value="bg-blue-600">科技蓝 (Blue)</option>
+              <option value="bg-teal-600">青绿色 (Teal)</option>
+              <option value="bg-slate-700">商务灰 (Slate)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2.5 cursor-pointer pt-2 sm:pt-4">
+            <input type="checkbox" name="featured" class="w-4 h-4 accent-emerald-600 rounded">
+            <span class="text-xs font-bold text-navy-900">⭐ 设为旗舰主打 (Flagship)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer pt-2 sm:pt-4">
+            <input type="checkbox" name="is_active" checked class="w-4 h-4 accent-emerald-600 rounded">
+            <span class="text-xs font-bold text-emerald-700">🟢 前台上架显示</span>
+          </label>
+        </div>
+
+        <!-- Multi-language Name & Badge -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-navy-900">名称与标签（支持三语，中文/BM 留空自动显示英文）</span>
+            <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs font-bold">
+              <button type="button" data-prod-lang="en" class="prod-lang-btn lang-pill-active px-2.5 py-1 rounded-md">EN 英文 *</button>
+              <button type="button" data-prod-lang="zh" class="prod-lang-btn px-2.5 py-1 rounded-md text-slate-600">中文</button>
+              <button type="button" data-prod-lang="ms" class="prod-lang-btn px-2.5 py-1 rounded-md text-slate-600">BM 马来文</button>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <!-- EN -->
+            <div data-prod-lang-panel="en" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">产品名称 (EN) *</label>
+                <input type="text" name="name_en" required placeholder="e.g. PS-P2 (All In One Window)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">左上角卖点徽章 (EN)</label>
+                <input type="text" name="badge_en" placeholder="e.g. Flagship Model / 300MM/S High Speed" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">简短亮点说明 (EN，选填)</label>
+                <input type="text" name="desc_en" placeholder="Optional short summary" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- ZH -->
+            <div data-prod-lang-panel="zh" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">产品名称 (中文，留空自动用英文)</label>
+                <input type="text" name="name_zh" placeholder="留空则显示英文名称" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">左上角卖点徽章 (中文)</label>
+                <input type="text" name="badge_zh" placeholder="例如：旗舰推荐机型 / 300MM/S 极速打印" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">简短亮点说明 (中文，选填)</label>
+                <input type="text" name="desc_zh" placeholder="选填" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- MS -->
+            <div data-prod-lang-panel="ms" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Produk (BM, kosong = guna EN)</label>
+                <input type="text" name="name_ms" placeholder="Biarkan kosong untuk guna nama Inggeris" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Lencana Ciri Utama (BM)</label>
+                <input type="text" name="badge_ms" placeholder="cth. Model Utama" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan (BM, pilihan)</label>
+                <input type="text" name="desc_ms" placeholder="Pilihan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Image Uploader -->
+        <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-navy-900">📷 产品照片（支持多角度图，第 1 张为主图）</div>
+              <div class="text-[11px] text-slate-500">推荐透明底 PNG 或白底 JPG，单张最大 5MB</div>
+            </div>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-extrabold transition flex items-center gap-1.5">
+              <input id="product-image-file-input" type="file" accept="image/*" multiple class="hidden">
+              <span>+ 上传新照片</span>
+            </label>
+          </div>
+          <div id="product-images-editor" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div class="flex gap-2 pt-1">
+            <input id="product-image-url-input" type="text" placeholder="或直接粘贴图片网址 / 路径，例如 assets/images/products/..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <button type="button" id="btn-add-product-img-url" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">添加链接</button>
+          </div>
+        </div>
+
+        <!-- Specs Table Editor -->
+        <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-navy-900">📋 Technical Specifications (规格参数表)</div>
+              <div class="text-[11px] text-slate-500">填英文即可全语种显示，点击右侧「三语」可单独填写中文/BM 翻译</div>
+            </div>
+            <button type="button" id="btn-add-spec-row" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">
+              + 添加一行参数
+            </button>
+          </div>
+          <div id="product-specs-editor" class="space-y-2.5"></div>
+        </div>
+
+      </form>
+
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeProductModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold">取消</button>
+        <button type="submit" form="form-product" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">保存产品</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PARTNER / MERCHANT EDITOR MODAL ==================== -->
+  <div id="modal-partner" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 modal-backdrop">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="modal-partner-title" class="text-lg font-black text-navy-900">编辑商家 / 合作伙伴</h3>
+        <button type="button" onclick="closePartnerModal()" class="p-2 rounded-xl hover:bg-slate-200 text-slate-500">✕</button>
+      </div>
+
+      <form id="form-partner" class="flex-1 overflow-y-auto p-6 space-y-5">
+        <input type="hidden" name="id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">归属分区 *</label>
+            <select name="type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="merchant">🍽️ F&B 餐饮 / 商户客户</option>
+              <option value="partner">💻 POS 软件合作伙伴</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">卡片强调色</label>
+            <select name="accent_color" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="emerald">翡翠绿 (Emerald - 推荐商户)</option>
+              <option value="blue">科技蓝 (Blue - 推荐软件伙伴)</option>
+              <option value="sky">天空蓝 (Sky)</option>
+              <option value="purple">尊享紫 (Purple)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">排序权重</label>
+            <input type="number" name="sort_order" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+          <input type="checkbox" name="is_active" checked class="w-4 h-4 accent-emerald-600 rounded">
+          <span class="text-xs font-bold text-emerald-700">🟢 前台显示此商家 / 伙伴</span>
+        </label>
+
+        <!-- Logo Upload -->
+        <div class="border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold text-navy-900 mb-3">🖼️ 商家 / 伙伴 Logo *</div>
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-36 h-24 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2 shrink-0 overflow-hidden">
+              <img id="partner-logo-preview" src="" alt="Logo Preview" class="max-h-full max-w-full object-contain hidden">
+              <span id="partner-logo-empty" class="text-[11px] text-slate-400 font-semibold">暂无图片</span>
+            </div>
+            <div class="flex-1 w-full space-y-2.5">
+              <label class="inline-flex cursor-pointer px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-extrabold transition">
+                <input id="partner-logo-file-input" type="file" accept="image/*" class="hidden">
+                <span>📤 点击上传 Logo 图片 (R2)</span>
+              </label>
+              <input type="text" name="logo_url" required placeholder="上传后自动填入，或手动粘贴图片路径" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-language Fields -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-navy-900">商家名称与介绍（中文/BM 留空自动用英文）</span>
+            <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs font-bold">
+              <button type="button" data-partner-lang="en" class="partner-lang-btn lang-pill-active px-2.5 py-1 rounded-md">EN 英文 *</button>
+              <button type="button" data-partner-lang="zh" class="partner-lang-btn px-2.5 py-1 rounded-md text-slate-600">中文</button>
+              <button type="button" data-partner-lang="ms" class="partner-lang-btn px-2.5 py-1 rounded-md text-slate-600">BM 马来文</button>
+            </div>
+          </div>
+          <div class="p-4">
+            <!-- EN -->
+            <div data-partner-lang-panel="en" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">商家/伙伴名称 (EN) *</label>
+                <input type="text" name="name_en" required placeholder="e.g. Peranakan Place" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">副标题 / 简介 (EN)</label>
+                <input type="text" name="subtitle_en" placeholder="e.g. Authentic Nyonya Cuisine" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">左上角小标签 (EN)</label>
+                <input type="text" name="badge_en" placeholder="e.g. F&B Client / POS Partner" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">右上角地点/类型 (EN)</label>
+                <input type="text" name="location_en" placeholder="e.g. Kuala Lumpur / Technology" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+            </div>
+            <!-- ZH -->
+            <div data-partner-lang-panel="zh" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">商家/伙伴名称 (中文)</label>
+                <input type="text" name="name_zh" placeholder="留空自动显示英文" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">副标题 / 简介 (中文)</label>
+                <input type="text" name="subtitle_zh" placeholder="例如：正宗娘惹料理" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">左上角小标签 (中文)</label>
+                <input type="text" name="badge_zh" placeholder="例如：餐饮客户 / POS 伙伴" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">右上角地点/类型 (中文)</label>
+                <input type="text" name="location_zh" placeholder="例如：吉隆坡 / 科技公司" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+            </div>
+            <!-- MS -->
+            <div data-partner-lang-panel="ms" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama (BM)</label>
+                <input type="text" name="name_ms" placeholder="Kosong = guna EN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Subtajuk (BM)</label>
+                <input type="text" name="subtitle_ms" placeholder="cth. Masakan Nyonya Asli" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Label Kiri (BM)</label>
+                <input type="text" name="badge_ms" placeholder="cth. Pelanggan F&B" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi / Jenis (BM)</label>
+                <input type="text" name="location_ms" placeholder="cth. Kuala Lumpur" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closePartnerModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold">取消</button>
+        <button type="submit" form="form-partner" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">保存商家 / 伙伴</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js?v=20261208_1"></script>
+</body>
+</html>
