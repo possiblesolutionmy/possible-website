@@ -8,7 +8,7 @@ const COMPANY_CONFIG = {
   name: "POSSIBLE SOLUTIONS SDN BHD",
   phoneDisplay: "017-503 9808 / 018-270 7199",
   phoneTel: "+60175039808",
-  whatsappNumber: "60175039808",
+  whatsappNumber: "60182707199",
   email: "possiblesolutions.my@gmail.com",
   address: "45, Jalan SP 3/1, Taman Saujana Puchong, 47100 Puchong, Selangor, Malaysia.",
   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=45,+Jalan+SP+3/1,+Taman+Saujana+Puchong,+47100+Puchong,+Selangor,+Malaysia"
@@ -63,6 +63,7 @@ const I18N = {
     "nav_contact": "Contact",
     "nav.contact": "Contact Us",
     "btn_quote": "Get a Quote",
+    "btn_quote_short": "Get a Quote",
     "btn_view_specs": "View Specs",
     "btn_wa_enquire": "WhatsApp Enquire",
     "btn_close": "Close",
@@ -89,16 +90,17 @@ const I18N = {
     "hero_title_1": "Your Trusted Partner for",
     "hero_title_2": "POS Hardware & Commercial Equipment",
     "hero_subtitle": "Practical, commercial-grade point-of-sale terminals, thermal printers, cash drawers, and barcode scanners for restaurants, retailers, and POS partners across Malaysia.",
-    "hero_pill_1": "All-in-One Touch POS",
-    "hero_pill_2": "Thermal Receipt & Label Printers",
-    "hero_pill_3": "Cash Drawers & 2D Scanners",
+    "hero_pill_1": "POS Hardware Supply",
+    "hero_pill_2": "POS Software & QR Ordering",
+    "hero_pill_3": "LHDN e-Invoice Solutions",
+    "hero_pill_4": "Installation & Local Support",
     "hero_btn_explore": "Explore Our Products",
-    "hero_stat1_title": "Complete Lineup",
-    "hero_stat1_sub": "POS & Peripherals",
-    "hero_stat2_title": "Dealer & B2B",
-    "hero_stat2_sub": "Direct Supply",
+    "hero_stat1_title": "POS Hardware Supply",
+    "hero_stat1_sub": "Terminals, Printers, Drawers & Scanners",
+    "hero_stat2_title": "For Dealers & Merchants",
+    "hero_stat2_sub": "Direct F&B, Retail & B2B Supply",
     "hero_stat3_title": "Local Support",
-    "hero_stat3_sub": "Puchong, Selangor",
+    "hero_stat3_sub": "Malaysia-Based Sales & Tech Support",
     "hero_stat4_title": "OS Compatible",
     "hero_stat4_sub": "Windows & Android",
     "hero_main_screen": "Main Touch Display",
@@ -201,6 +203,7 @@ const I18N = {
     "contact.info_tag": "Verified Contact Info",
     "contact.info_desc": "Feel free to reach out via phone call, WhatsApp, or by submitting your requirements in the form.",
     "contact.lbl_phone": "Telephone Numbers:",
+    "contact.lbl_phone_wa": "Phone & WhatsApp:",
     "contact.lbl_wa": "WhatsApp Enquiries:",
     "contact.lbl_email": "Business Email:",
     "contact.lbl_address": "Business Address:",
@@ -251,6 +254,7 @@ const I18N = {
     "nav_contact": "联系我们",
     "nav.contact": "联系我们",
     "btn_quote": "获取报价",
+    "btn_quote_short": "获取报价",
     "btn_view_specs": "查看规格",
     "btn_wa_enquire": "WhatsApp 咨询",
     "btn_close": "关闭",
@@ -277,16 +281,17 @@ const I18N = {
     "hero_title_1": "您值得信赖的合作伙伴",
     "hero_title_2": "POS 收银硬件与商用设备供应商",
     "hero_subtitle": "为马来西亚各地的餐厅、零售商及 POS 软件合作伙伴提供实用、商用级触控收银机、热敏打印机、收银钱箱与条码扫描设备。",
-    "hero_pill_1": "双屏一体触控收银机",
-    "hero_pill_2": "小票与标签热敏打印机",
-    "hero_pill_3": "收银钱箱与二维码扫描器",
+    "hero_pill_1": "POS 硬件一站式直供",
+    "hero_pill_2": "POS 系统与扫码点餐",
+    "hero_pill_3": "LHDN 电子发票方案",
+    "hero_pill_4": "安装调试与本地售后",
     "hero_btn_explore": "浏览产品目录",
-    "hero_stat1_title": "完整产品线",
-    "hero_stat1_sub": "POS 主机与周边配件",
-    "hero_stat2_title": "经销商与 B2B",
-    "hero_stat2_sub": "厂家直供支持",
+    "hero_stat1_title": "POS 硬件专业供应",
+    "hero_stat1_sub": "收银机、打印机、钱箱与扫描器",
+    "hero_stat2_title": "服务经销商与商家",
+    "hero_stat2_sub": "餐饮零售直供与渠道批发合作",
     "hero_stat3_title": "马来西亚本地支持",
-    "hero_stat3_sub": "雪兰莪蒲种 (Puchong)",
+    "hero_stat3_sub": "本地销售、配货与售后团队",
     "hero_stat4_title": "多系统兼容",
     "hero_stat4_sub": "Windows 与安卓适配",
     "hero_main_screen": "主触控屏幕",
@@ -389,6 +394,7 @@ const I18N = {
     "contact.info_tag": "官方联系方式",
     "contact.info_desc": "欢迎随时拨打电话、发送 WhatsApp 消息，或在右侧表单提交您的需求。",
     "contact.lbl_phone": "联系电话：",
+    "contact.lbl_phone_wa": "电话与 WhatsApp：",
     "contact.lbl_wa": "WhatsApp 在线咨询：",
     "contact.lbl_email": "企业邮箱：",
     "contact.lbl_address": "公司地址：",
@@ -429,17 +435,18 @@ const I18N = {
     // Nav & Header
     "nav_home": "Utama",
     "nav.home": "Utama",
-    "nav_products": "Produk & Perkakasan",
+    "nav_products": "Produk",
     "nav_solutions": "Solusi POS",
     "nav.solutions": "Solusi POS",
-    "nav_clients": "Pelanggan Kami",
-    "nav_dealers": "Untuk Pengedar",
+    "nav_clients": "Pelanggan",
+    "nav_dealers": "Pengedar",
     "nav_about": "Tentang Kami",
     "nav.about": "Tentang Kami",
-    "nav_contact": "Hubungi Kami",
+    "nav_contact": "Hubungi",
     "nav.contact": "Hubungi Kami",
     "btn_quote": "Dapatkan Sebut Harga",
-    "btn_view_specs": "Lihat Spesifikasi",
+    "btn_quote_short": "Sebut Harga",
+    "btn_view_specs": "Spesifikasi",
     "btn_wa_enquire": "Tanya di WhatsApp",
     "btn_close": "Tutup",
     "btn_wa_enquire_model": "Tanya Model Ini di WhatsApp",
@@ -465,16 +472,17 @@ const I18N = {
     "hero_title_1": "Rakan Niaga Dipercayai Untuk",
     "hero_title_2": "Perkakasan POS & Peralatan Komersial",
     "hero_subtitle": "Terminal POS skrin sentuh gred komersial, pencetak resit terma, peti tunai, dan pengimbas kod bar yang praktikal untuk restoran, peruncit, serta rakan sistem POS di seluruh Malaysia.",
-    "hero_pill_1": "POS Sentuh All-in-One",
-    "hero_pill_2": "Pencetak Resit & Label Terma",
-    "hero_pill_3": "Peti Tunai & Pengimbas 2D",
+    "hero_pill_1": "Bekalan Perkakasan POS",
+    "hero_pill_2": "Sistem POS & Pesanan QR",
+    "hero_pill_3": "Solusi e-Invois LHDN",
+    "hero_pill_4": "Pemasangan & Sokongan Tempatan",
     "hero_btn_explore": "Terokai Produk Kami",
-    "hero_stat1_title": "Rangkaian Lengkap",
-    "hero_stat1_sub": "POS & Aksesori",
-    "hero_stat2_title": "Pengedar & B2B",
-    "hero_stat2_sub": "Bekalan Terus",
+    "hero_stat1_title": "Bekalan Perkakasan POS",
+    "hero_stat1_sub": "Terminal, Pencetak, Peti Tunai & Pengimbas",
+    "hero_stat2_title": "Pengedar & Peniaga",
+    "hero_stat2_sub": "Bekalan Terus F&B, Runcit & B2B",
     "hero_stat3_title": "Sokongan Tempatan",
-    "hero_stat3_sub": "Puchong, Selangor",
+    "hero_stat3_sub": "Pasukan Jualan & Teknikal Malaysia",
     "hero_stat4_title": "Sistem Serasi",
     "hero_stat4_sub": "Windows & Android",
     "hero_main_screen": "Skrin Sentuh Utama",
@@ -577,6 +585,7 @@ const I18N = {
     "contact.info_tag": "Maklumat Rasmi Syarikat",
     "contact.info_desc": "Jangan ragu untuk menghubungi kami melalui panggilan telefon, WhatsApp, atau dengan menghantar keperluan anda di dalam borang.",
     "contact.lbl_phone": "Nombor Telefon:",
+    "contact.lbl_phone_wa": "Telefon & WhatsApp:",
     "contact.lbl_wa": "Pertanyaan WhatsApp:",
     "contact.lbl_email": "E-mel Perniagaan:",
     "contact.lbl_address": "Alamat Perniagaan:",
@@ -1113,10 +1122,12 @@ function applyCompanySettings(company) {
     a.classList.toggle("hidden", !hasPhone2);
     if (hasPhone2) {
       a.setAttribute("href", `tel:${company.phone2Tel || company.phone2Display}`);
-      a.textContent = company.phone2Display;
+      const span = a.querySelector('[data-company="phone2Display"]');
+      if (span) span.textContent = company.phone2Display;
+      else a.textContent = company.phone2Display;
     }
   });
-  document.querySelectorAll("[data-company-phone2-sep]").forEach((el) => {
+  document.querySelectorAll("[data-company-phone2-sep], [data-company-phone2-row]").forEach((el) => {
     el.classList.toggle("hidden", !hasPhone2);
   });
 
@@ -1124,7 +1135,9 @@ function applyCompanySettings(company) {
   document.querySelectorAll("[data-company-email]").forEach((a) => {
     if (company.email) {
       a.setAttribute("href", `mailto:${company.email}`);
-      a.textContent = company.email;
+      const span = a.querySelector('[data-company="email"]');
+      if (span) span.textContent = company.email;
+      else a.textContent = company.email;
     }
   });
 
@@ -1135,11 +1148,33 @@ function applyCompanySettings(company) {
     }
   });
 
-  // Update all WhatsApp links across the entire page to the latest WhatsApp number
+  // Update all general WhatsApp links across the entire page to the primary WhatsApp number
   if (COMPANY_CONFIG.whatsappNumber) {
     document.querySelectorAll('a[href*="wa.me/"]').forEach((a) => {
+      const waSlot = a.getAttribute("data-company-wa");
+      if (waSlot === "1" || waSlot === "2") return;
       const href = a.getAttribute("href") || "";
       a.setAttribute("href", href.replace(/wa\.me\/\d+/, `wa.me/${COMPANY_CONFIG.whatsappNumber}`));
+    });
+  }
+
+  // Dedicated WhatsApp link for Phone 1
+  const phone1WaDigits = String(company.phone1Tel || company.phone1Display || "").replace(/\D/g, "");
+  if (phone1WaDigits) {
+    const normalizedWa1 = phone1WaDigits.startsWith("0") ? `6${phone1WaDigits}` : phone1WaDigits;
+    document.querySelectorAll('[data-company-wa="1"]').forEach((a) => {
+      const href = a.getAttribute("href") || "";
+      a.setAttribute("href", href.replace(/wa\.me\/\d+/, `wa.me/${normalizedWa1}`));
+    });
+  }
+
+  // Dedicated WhatsApp link for Phone 2
+  const phone2WaDigits = String(company.phone2Tel || company.phone2Display || "").replace(/\D/g, "");
+  if (phone2WaDigits) {
+    const normalizedWa2 = phone2WaDigits.startsWith("0") ? `6${phone2WaDigits}` : phone2WaDigits;
+    document.querySelectorAll('[data-company-wa="2"]').forEach((a) => {
+      const href = a.getAttribute("href") || "";
+      a.setAttribute("href", href.replace(/wa\.me\/\d+/, `wa.me/${normalizedWa2}`));
     });
   }
   setupDealerButtons();
@@ -1514,20 +1549,20 @@ function renderProducts(categoryId = "featured") {
       </div>
 
       <!-- Action Buttons Footer -->
-      <div class="p-5 pt-0 flex items-center gap-2.5">
+      <div class="p-4 pt-0 flex items-center gap-2">
         <button 
           onclick="openSpecModal('${escapeHtml(item.id)}')"
-          class="flex-1 py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition text-center whitespace-nowrap"
+          class="flex-1 min-w-0 py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] xl:text-xs font-bold transition text-center whitespace-nowrap truncate"
         >
           ${t("btn_view_specs", "View Specs")}
         </button>
         <a 
           href="${getWhatsAppUrl('product', { name: displayName })}"
           target="_blank"
-          class="flex-1 py-2.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition text-center flex items-center justify-center gap-1.5 shadow-sm btn-glow-emerald whitespace-nowrap"
+          class="flex-1 min-w-0 py-2.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] xl:text-xs font-bold transition text-center flex items-center justify-center gap-1 shadow-sm btn-glow-emerald whitespace-nowrap overflow-hidden"
         >
           <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-          <span class="whitespace-nowrap">${t("btn_quote", "Get a Quote")}</span>
+          <span class="truncate">${t("btn_quote_short", "Get a Quote")}</span>
         </a>
       </div>
     </div>
