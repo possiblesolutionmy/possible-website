@@ -1,5 +1,5 @@
 /**
- * POSSIBLE SOLUTIONS SDN BHD - Admin CMS Controller
+ * POSSIBLE SOLUTIONS SDN BHD - Admin CMS Controller (English)
  * Connects to Cloudflare Pages Functions (/api/auth/* and /api/admin/*)
  */
 
@@ -16,10 +16,10 @@ const state = {
 };
 
 const CATEGORY_LABELS = {
-  "pos-systems": "POS 硬件",
-  printers: "热敏打印机",
-  drawers: "收银钱箱",
-  scanners: "扫描器",
+  "pos-systems": "POS Hardware",
+  printers: "Thermal Printers",
+  drawers: "Cash Drawers",
+  scanners: "Scanners",
 };
 
 function escapeHtml(str) {
@@ -116,7 +116,6 @@ async function bootAdmin() {
 
     enterDashboard(status.user);
   } catch (err) {
-    // If API doesn't exist (e.g. opened locally on XAMPP without Cloudflare Pages)
     showView("view-bindings-help");
   }
 }
@@ -148,7 +147,7 @@ async function loadAllData() {
     renderPartnersList();
     populateCompanyForm();
   } catch (err) {
-    showToast(`加载数据失败: ${err.message}`, "error");
+    showToast(`Failed to load data: ${err.message}`, "error");
   }
 }
 
@@ -167,7 +166,7 @@ function setupAuthForms() {
       const confirm = setupForm.confirmPassword.value;
 
       if (password !== confirm) {
-        errBox.textContent = "两次输入的密码不一致，请重新确认。";
+        errBox.textContent = "Passwords do not match. Please try again.";
         errBox.classList.remove("hidden");
         return;
       }
@@ -177,7 +176,7 @@ function setupAuthForms() {
           method: "POST",
           body: JSON.stringify({ username, password }),
         });
-        showToast("管理员账号创建成功！");
+        showToast("Admin account created!");
         await enterDashboard(res.user);
       } catch (err) {
         errBox.textContent = err.message;
@@ -202,7 +201,7 @@ function setupAuthForms() {
           }),
         });
         loginForm.reset();
-        showToast("登录成功！");
+        showToast("Signed in successfully!");
         await enterDashboard(res.user);
       } catch (err) {
         errBox.textContent = err.message;
@@ -218,7 +217,7 @@ function setupAuthForms() {
         await apiJson("/api/auth/logout", { method: "POST" });
       } catch {}
       showView("view-login");
-      showToast("已安全退出登录", "info");
+      showToast("Signed out safely", "info");
     });
   }
 
@@ -231,7 +230,7 @@ function setupAuthForms() {
       const confirmNew = passForm.confirmNewPassword.value;
 
       if (newPassword !== confirmNew) {
-        showToast("两次输入的新密码不一致", "error");
+        showToast("New passwords do not match", "error");
         return;
       }
 
@@ -241,7 +240,7 @@ function setupAuthForms() {
           body: JSON.stringify({ currentPassword, newPassword }),
         });
         passForm.reset();
-        showToast("管理员密码已更新！");
+        showToast("Admin password updated!");
       } catch (err) {
         showToast(err.message, "error");
       }
@@ -304,7 +303,7 @@ async function uploadImageToR2(file, folder) {
   formData.append("file", file);
   formData.append("folder", folder);
 
-  showToast(`正在上传 ${file.name}...`, "info");
+  showToast(`Uploading ${file.name}...`, "info");
   const res = await apiJson("/api/admin/upload", {
     method: "POST",
     body: formData,
@@ -331,7 +330,7 @@ function renderProductsList() {
   if (list.length === 0) {
     container.innerHTML = `
       <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-12 text-center text-slate-500">
-        <p class="text-sm font-bold">没有找到符合条件的产品</p>
+        <p class="text-sm font-bold">No matching products found</p>
       </div>
     `;
     return;
@@ -348,22 +347,22 @@ function renderProductsList() {
             ${
               mainImg
                 ? `<img src="${escapeHtml(mainImg)}" alt="${escapeHtml(p.name_en)}" class="max-h-full max-w-full object-contain">`
-                : `<span class="text-xs text-slate-400 font-bold">暂无图片</span>`
+                : `<span class="text-xs text-slate-400 font-bold">No Photo</span>`
             }
             <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
               <span class="px-2 py-0.5 rounded-full bg-navy-900 text-white font-mono text-[10px] font-bold">${escapeHtml(p.model)}</span>
-              ${p.featured ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">⭐ 旗舰</span>` : ""}
-              ${!p.is_active ? `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">已下架</span>` : ""}
+              ${p.featured ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">⭐ Flagship</span>` : ""}
+              ${!p.is_active ? `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">Hidden</span>` : ""}
             </div>
             <span class="absolute bottom-2 right-2.5 text-[10px] font-bold text-slate-500 bg-white/90 px-2 py-0.5 rounded-md border border-slate-200">
-              ${(p.images || []).length} 张图 · ${(p.specs || []).length} 条规格
+              ${(p.images || []).length} photos · ${(p.specs || []).length} specs
             </span>
           </div>
 
           <div class="p-4">
             <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700 mb-1">
               <span>${escapeHtml(catLabel)}</span>
-              <span class="text-slate-400 font-mono">排序: ${p.sort_order}</span>
+              <span class="text-slate-400 font-mono">Order: ${p.sort_order}</span>
             </div>
             <h3 class="text-sm font-black text-navy-900 leading-snug">${escapeHtml(p.name_en)}</h3>
             ${p.name_zh ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.name_zh)}</div>` : ""}
@@ -376,11 +375,11 @@ function renderProductsList() {
               ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
               : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
           }">
-            ${p.is_active ? "🟢 上架中" : "⚪ 已隐藏"}
+            ${p.is_active ? "🟢 Published" : "⚪ Hidden"}
           </button>
           <div class="flex items-center gap-1.5">
-            <button onclick="openProductModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">编辑</button>
-            <button onclick="deleteProduct('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition">删除</button>
+            <button onclick="openProductModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">Edit</button>
+            <button onclick="deleteProduct('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition">Delete</button>
           </div>
         </div>
       </div>
@@ -400,7 +399,7 @@ window.toggleProductActive = async function (id) {
     const idx = state.products.findIndex((p) => p.id === id);
     if (idx !== -1) state.products[idx] = res.product;
     renderProductsList();
-    showToast(res.product.is_active ? "已恢复上架显示" : "已在前台隐藏");
+    showToast(res.product.is_active ? "Product is now visible on website" : "Product hidden from website");
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -409,14 +408,14 @@ window.toggleProductActive = async function (id) {
 window.deleteProduct = async function (id) {
   const product = state.products.find((p) => p.id === id);
   if (!product) return;
-  if (!confirm(`确定要永久删除产品「${product.name_en}」吗？\n（如只是暂时不展示，建议点击“上架中”切换为隐藏即可。）`)) {
+  if (!confirm(`Permanently delete "${product.name_en}"?\n(Tip: If you only want to hide it temporarily, click "Published" to switch it to Hidden.)`)) {
     return;
   }
   try {
     await apiJson(`/api/admin/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     state.products = state.products.filter((p) => p.id !== id);
     renderProductsList();
-    showToast("产品已删除");
+    showToast("Product deleted");
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -429,13 +428,12 @@ window.openProductModal = function (id = null) {
   if (!modal || !form) return;
 
   form.reset();
-  // Reset language tab to EN
   document.querySelector('[data-prod-lang="en"]')?.click();
 
   if (id) {
     const p = state.products.find((item) => item.id === id);
     if (!p) return;
-    titleEl.textContent = `编辑产品：${p.model}`;
+    titleEl.textContent = `Edit Product: ${p.model}`;
     form.id.value = p.id;
     form.model.value = p.model || "";
     form.category.value = p.category || "pos-systems";
@@ -464,7 +462,7 @@ window.openProductModal = function (id = null) {
       showI18n: Boolean(s.key_zh || s.key_ms || s.val_zh || s.val_ms),
     }));
   } else {
-    titleEl.textContent = "新增产品";
+    titleEl.textContent = "Add New Product";
     form.id.value = "";
     form.sort_order.value = (state.products.length + 1) * 10;
     form.is_active.checked = true;
@@ -494,7 +492,7 @@ function renderProductImagesEditor() {
   if (!container) return;
 
   if (state.editingProductImages.length === 0) {
-    container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">尚未添加照片，请点击右上角「+ 上传新照片」</div>`;
+    container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">No photos yet. Click "+ Upload Photos" above to add images.</div>`;
     return;
   }
 
@@ -508,10 +506,10 @@ function renderProductImagesEditor() {
         <div class="flex items-center justify-between gap-1">
           ${
             idx === 0
-              ? `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">主图</span>`
-              : `<button type="button" onclick="setMainProductImage(${idx})" class="text-[10px] font-bold text-slate-600 hover:text-emerald-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded">设为主图</button>`
+              ? `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Main</span>`
+              : `<button type="button" onclick="setMainProductImage(${idx})" class="text-[10px] font-bold text-slate-600 hover:text-emerald-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded">Set Main</button>`
           }
-          <button type="button" onclick="removeProductImage(${idx})" class="text-[10px] font-bold text-red-600 hover:bg-red-50 px-1.5 py-0.5 rounded">删除</button>
+          <button type="button" onclick="removeProductImage(${idx})" class="text-[10px] font-bold text-red-600 hover:bg-red-50 px-1.5 py-0.5 rounded">Remove</button>
         </div>
       </div>
     `
@@ -536,7 +534,7 @@ function renderProductSpecsEditor() {
   if (!container) return;
 
   if (state.editingProductSpecs.length === 0) {
-    container.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">暂无规格参数，请点击「+ 添加一行参数」</div>`;
+    container.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">No specifications yet. Click "+ Add Spec Row".</div>`;
     return;
   }
 
@@ -545,21 +543,21 @@ function renderProductSpecsEditor() {
       (row, idx) => `
       <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-          <input type="text" value="${escapeHtml(row.key_en)}" oninput="updateSpecField(${idx}, 'key_en', this.value)" placeholder="参数名 (EN) 如 CPU" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
-          <input type="text" value="${escapeHtml(row.val_en)}" oninput="updateSpecField(${idx}, 'val_en', this.value)" placeholder="参数值 (EN) 如 Intel Core i5" class="sm:col-span-6 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
+          <input type="text" value="${escapeHtml(row.key_en)}" oninput="updateSpecField(${idx}, 'key_en', this.value)" placeholder="Spec Name (EN) e.g. CPU" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+          <input type="text" value="${escapeHtml(row.val_en)}" oninput="updateSpecField(${idx}, 'val_en', this.value)" placeholder="Spec Value (EN) e.g. Intel Core i5" class="sm:col-span-6 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
           <div class="sm:col-span-2 flex items-center justify-end gap-1">
-            <button type="button" onclick="toggleSpecI18n(${idx})" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${row.showI18n ? "bg-navy-900 text-white border-navy-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"}" title="展开中文/BM 翻译">三语</button>
-            <button type="button" onclick="removeSpecRow(${idx})" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-red-50 text-red-600 hover:bg-red-100">删</button>
+            <button type="button" onclick="toggleSpecI18n(${idx})" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${row.showI18n ? "bg-navy-900 text-white border-navy-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"}" title="Chinese / BM translations">i18n</button>
+            <button type="button" onclick="removeSpecRow(${idx})" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-red-50 text-red-600 hover:bg-red-100">Del</button>
           </div>
         </div>
         ${
           row.showI18n
             ? `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
-            <input type="text" value="${escapeHtml(row.key_zh)}" oninput="updateSpecField(${idx}, 'key_zh', this.value)" placeholder="参数名 (中文，选填)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
-            <input type="text" value="${escapeHtml(row.val_zh)}" oninput="updateSpecField(${idx}, 'val_zh', this.value)" placeholder="参数值 (中文，选填)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
-            <input type="text" value="${escapeHtml(row.key_ms)}" oninput="updateSpecField(${idx}, 'key_ms', this.value)" placeholder="Nama Spec (BM, pilihan)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
-            <input type="text" value="${escapeHtml(row.val_ms)}" oninput="updateSpecField(${idx}, 'val_ms', this.value)" placeholder="Nilai Spec (BM, pilihan)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+            <input type="text" value="${escapeHtml(row.key_zh)}" oninput="updateSpecField(${idx}, 'key_zh', this.value)" placeholder="Spec Name (Chinese - optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+            <input type="text" value="${escapeHtml(row.val_zh)}" oninput="updateSpecField(${idx}, 'val_zh', this.value)" placeholder="Spec Value (Chinese - optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+            <input type="text" value="${escapeHtml(row.key_ms)}" oninput="updateSpecField(${idx}, 'key_ms', this.value)" placeholder="Spec Name (BM - optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+            <input type="text" value="${escapeHtml(row.val_ms)}" oninput="updateSpecField(${idx}, 'val_ms', this.value)" placeholder="Spec Value (BM - optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
           </div>
         `
             : ""
@@ -639,7 +637,7 @@ function setupProductEvents() {
         const url = await uploadImageToR2(file, "products");
         state.editingProductImages.push(url);
         renderProductImagesEditor();
-        showToast("照片上传成功！");
+        showToast("Photo uploaded!");
       } catch (err) {
         showToast(err.message, "error");
       }
@@ -686,7 +684,7 @@ function setupProductEvents() {
       state.products.sort((a, b) => a.sort_order - b.sort_order);
       renderProductsList();
       closeProductModal();
-      showToast("产品已保存并实时同步到官网！");
+      showToast("Product saved and synced live!");
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -707,7 +705,7 @@ function renderPartnersList() {
   if (list.length === 0) {
     container.innerHTML = `
       <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-12 text-center text-slate-500">
-        <p class="text-sm font-bold">暂无商家 / 合作伙伴记录</p>
+        <p class="text-sm font-bold">No clients or partners found</p>
       </div>
     `;
     return;
@@ -724,9 +722,9 @@ function renderPartnersList() {
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                 : "bg-blue-50 text-blue-700 border border-blue-200"
             }">
-              ${p.type === "merchant" ? "🍽️ 餐饮/商户" : "💻 POS 伙伴"}
+              ${p.type === "merchant" ? "🍽️ Merchant" : "💻 POS Partner"}
             </span>
-            <span class="text-[10px] text-slate-400 font-mono">排序: ${p.sort_order}</span>
+            <span class="text-[10px] text-slate-400 font-mono">Order: ${p.sort_order}</span>
           </div>
           <div class="h-24 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center p-2.5 mb-3">
             <img src="${escapeHtml(resolvePreviewUrl(p.logo_url))}" alt="${escapeHtml(p.name_en)}" class="max-h-full max-w-full object-contain">
@@ -741,11 +739,11 @@ function renderPartnersList() {
               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
               : "bg-slate-200 text-slate-600 border-slate-300"
           }">
-            ${p.is_active ? "🟢 显示" : "⚪ 隐藏"}
+            ${p.is_active ? "🟢 Visible" : "⚪ Hidden"}
           </button>
           <div class="flex items-center gap-1">
-            <button onclick="openPartnerModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold">编辑</button>
-            <button onclick="deletePartner('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px] font-bold">删</button>
+            <button onclick="openPartnerModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold">Edit</button>
+            <button onclick="deletePartner('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px] font-bold">Del</button>
           </div>
         </div>
       </div>
@@ -765,7 +763,7 @@ window.togglePartnerActive = async function (id) {
     const idx = state.partners.findIndex((p) => p.id === id);
     if (idx !== -1) state.partners[idx] = res.partner;
     renderPartnersList();
-    showToast(res.partner.is_active ? "已恢复前台显示" : "已隐藏此商家");
+    showToast(res.partner.is_active ? "Now visible on website" : "Hidden from website");
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -774,12 +772,12 @@ window.togglePartnerActive = async function (id) {
 window.deletePartner = async function (id) {
   const partner = state.partners.find((p) => p.id === id);
   if (!partner) return;
-  if (!confirm(`确定要删除「${partner.name_en}」吗？`)) return;
+  if (!confirm(`Delete "${partner.name_en}"?`)) return;
   try {
     await apiJson(`/api/admin/partners?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     state.partners = state.partners.filter((p) => p.id !== id);
     renderPartnersList();
-    showToast("已删除");
+    showToast("Deleted successfully");
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -812,7 +810,7 @@ window.openPartnerModal = function (id = null) {
   if (id) {
     const p = state.partners.find((item) => item.id === id);
     if (!p) return;
-    titleEl.textContent = `编辑：${p.name_en}`;
+    titleEl.textContent = `Edit: ${p.name_en}`;
     form.id.value = p.id;
     form.type.value = p.type;
     form.accent_color.value = p.accent_color || "emerald";
@@ -833,7 +831,7 @@ window.openPartnerModal = function (id = null) {
     form.location_ms.value = p.location_ms || "";
     updatePartnerLogoPreview(p.logo_url);
   } else {
-    titleEl.textContent = "新增商家 / 合作伙伴";
+    titleEl.textContent = "Add Client / Partner";
     form.id.value = "";
     form.type.value = state.partnerFilter === "partner" ? "partner" : "merchant";
     form.accent_color.value = form.type.value === "partner" ? "blue" : "emerald";
@@ -881,7 +879,7 @@ function setupPartnerEvents() {
       const url = await uploadImageToR2(file, "partners");
       form.logo_url.value = url;
       updatePartnerLogoPreview(url);
-      showToast("Logo 上传成功！");
+      showToast("Logo uploaded!");
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -922,7 +920,7 @@ function setupPartnerEvents() {
       state.partners.sort((a, b) => a.sort_order - b.sort_order);
       renderPartnersList();
       closePartnerModal();
-      showToast("商家信息已保存并实时同步到官网！");
+      showToast("Saved and synced live!");
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -979,7 +977,7 @@ function setupCompanyForm() {
       });
       state.company = res.company;
       populateCompanyForm();
-      showToast("公司联系信息已更新并全站生效！");
+      showToast("Company info updated across the website!");
     } catch (err) {
       showToast(err.message, "error");
     }
