@@ -1,0 +1,11 @@
+# Local helper scripts & build artifacts (do not deploy to Cloudflare)
+*.php
+*.xlsx
+*.zip
+dist/
+catalog_preview.html
+gallery.html
+assets/images/catalog/
+assets/images/extracted/
+.DS_Store
+Thumbs.db
